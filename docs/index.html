@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standing Waves, Seen: sound waves, harmonics and resonance visualized</title>
+<meta name="description" content="Interactive animation of standing sound waves in air. See how air pockets move, how displacement and pressure differ, and how harmonics form between two walls.">
+<meta name="keywords" content="sound waves, standing waves, longitudinal waves, harmonics, resonance, acoustics, air pressure, displacement, pressure nodes, antinodes, closed tube, physics visualization, interactive physics, wave animation">
+<link rel="canonical" href="https://carefulcamel61097.github.io/sound-waves-visualized/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Standing Waves, Seen">
+<meta property="og:description" content="What the air really does in a standing sound wave: interactive animations of displacement, pressure and harmonics.">
+<meta property="og:url" content="https://carefulcamel61097.github.io/sound-waves-visualized/">
+<meta property="og:image" content="https://carefulcamel61097.github.io/sound-waves-visualized/gifs/harmonic_1.gif">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --ink: #222222;
+    --muted: #6b6b6b;
+    --line: #e4e0d8;
+    --ghost: #c9c9c9;
+    --blue: #2f6fd0;
+    --yellow: #e0b000;
+    --green: #2a9d55;
+    --red: #d1343f;
+    --purple: #7b3fa0;
+    --black: #222222;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 0 16px 80px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 48px 0 8px; }
+  h2 { font-size: 1.25rem; line-height: 1.3; margin: 44px 0 8px; }
+  p { margin: 0 0 14px; }
+  .lead { color: var(--muted); margin-bottom: 28px; }
+
+  .controls {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin: 36px 0 8px; padding: 10px 0;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .controls .label { font-weight: 600; margin-right: 4px; }
+  .controls button {
+    font: inherit; font-size: 15px; line-height: 1;
+    padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid #cfcac0; background: #fff; color: var(--ink);
+  }
+  .controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .controls .spacer { flex: 1; }
+
+  figure { margin: 28px 0 12px; }
+  figcaption {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px;
+    font-weight: 600; font-size: 15px; margin-bottom: 4px;
+  }
+  .legend { font-weight: 400; color: var(--muted); display: flex; gap: 14px; }
+  .swatch { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; }
+  canvas { display: block; width: 100%; height: 170px; }
+  canvas.room { height: 90px; }
+  canvas.mini { width: 100%; max-width: 300px; height: 40px; margin: 4px 0 16px; }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Standing waves in a room with two walls</h1>
+<p class="lead">What the air really does when a sound fits a room.</p>
+
+<h2>Pockets of air</h2>
+<p>Think of the air as made of small <strong>pockets of air</strong> (not molecules). Every pocket has a <strong>home position</strong>. The <em>displacement</em> of a pocket of air is how far it has moved away from its home.</p>
+<canvas id="g0" class="mini" aria-label="Pockets of air at rest, evenly spread between two walls"></canvas>
+<p>Graphs 1 and 2 below are the usual way sound is drawn: curves of displacement. Graph 3 shows the pockets of air themselves.</p>
+
+<h2>Where standing waves come from</h2>
+<p>A sound source sends out waves of many pitches in all directions. Between two walls, those waves bounce back and forth.</p>
+<p>For most pitches, the bounced waves come back out of step with the waves still arriving, and they cancel each other out. For a few special pitches, every bounce lines up with the one before it. Those waves add up instead of cancelling, and they are what's left: <strong>standing waves</strong>. These special pitches are the <strong>harmonics</strong>.</p>
+
+<div class="controls" role="group" aria-label="Choose harmonic">
+  <span class="label">Harmonic</span>
+  <button type="button" data-n="1" aria-pressed="true">1st</button>
+  <button type="button" data-n="2" aria-pressed="false">2nd</button>
+  <button type="button" data-n="3" aria-pressed="false">3rd</button>
+  <button type="button" data-n="4" aria-pressed="false">4th</button>
+  <span class="spacer"></span>
+  <button type="button" id="play">Pause</button>
+</div>
+
+<figure>
+  <figcaption>
+    <span>1. Two waves travelling in opposite directions</span>
+    <span class="legend">
+      <span><span class="swatch" style="background:var(--blue)"></span>goes right</span>
+      <span><span class="swatch" style="background:var(--yellow)"></span>goes left</span>
+    </span>
+  </figcaption>
+  <canvas id="g1" aria-label="Two travelling waves"></canvas>
+</figure>
+<p>One wave moves right, and its reflection moves left. Both curves show displacement. <strong>Up doesn't mean up</strong>: it means <em>moved right</em>. Down means <em>moved left</em>.</p>
+<p>Exactly <strong data-fit>half a wave</strong> fits between the walls. At the walls the two waves always cancel, because the air touching a wall can't move.</p>
+<p>The coloured dots mark three pockets of air at their home positions. You'll see the pockets themselves in graph 3.</p>
+
+<figure>
+  <figcaption><span>2. Their sum: displacement of each pocket of air</span></figcaption>
+  <canvas id="g2" aria-label="Displacement of the air pockets"></canvas>
+</figure>
+<p>Adding the two waves gives a wave that doesn't travel. It only grows and shrinks in place. The two coloured dots in graph 1 add up to the dot of the same colour here.</p>
+<p>This curve is the real displacement of the air pockets: up is moved right, down is moved left.</p>
+
+<figure>
+  <figcaption><span>3. The room: each pocket of air only moves left and right</span></figcaption>
+  <canvas id="g3" class="room" aria-label="The room with pockets of air"></canvas>
+</figure>
+<p>Here each dot is a pocket of air. This is what the air actually does: each pocket swings left and right around its home. The <span class="dot" style="background:var(--purple)"></span> purple pocket moves the most, and the <span class="dot" style="background:var(--black)"></span> black one barely moves.</p>
+<p>You can also see <strong>speed</strong> here: pockets are fastest as they pass their home and stop at each turning point.</p>
+
+<figure>
+  <figcaption><span>4. Pressure (density) at each spot in the room</span></figcaption>
+  <canvas id="g4" aria-label="Pressure at each spot in the room"></canvas>
+</figure>
+<p>Where pockets crowd together, the pressure is high. Where they spread out, it is low.</p>
+<p>The odd thing is that pressure changes most where the air <em>doesn't</em> move (black dot, and the walls), and not at all where it moves most (purple dot). Pressure doesn't depend on how far a pocket moves. It depends on whether its <strong>neighbours</strong> move towards it or away from it. At the black dot, the neighbours on both sides come towards it or move away from it together. At the purple dot, both neighbours move the same way it does, so nothing gets squeezed.</p>
+
+<h2>What you would hear</h2>
+<p>Ears and microphones respond to pressure, not to movement. So in this room you would hear the sound clearly at the black dot and near the walls, and almost nothing at the purple dot, even though that is where the air moves the most.</p>
+
+<h2>Energy swinging back and forth</h2>
+<p>Watch for the moment when graph 2 is flat. Every pocket is at home and the pressure is normal everywhere, yet the pockets are moving at <strong>top speed</strong>. A quarter swing later, they have all stopped and the air is as squeezed and stretched as it gets.</p>
+<p>The energy keeps switching between movement (kinetic energy) and squeezed air (potential energy).</p>
+
+<h2>Other harmonics</h2>
+<p>Any wave that is zero at both walls works. Use the buttons at the top: the 2nd harmonic fits one whole wave between the walls, the 3rd fits one and a half, and the 4th fits two. The colours keep their meaning: <strong>purple</strong> marks the most movement and no pressure change, and <strong>black</strong> marks no movement and the biggest pressure change.</p>
+
+<h2>Notes</h2>
+<ul>
+  <li>The movement is hugely exaggerated. Real molecules also jiggle around randomly at high speed; that motion is left out.</li>
+  <li>In graphs 2 and 4, each coloured dot sits at the pocket's <em>home</em> position. Graph 3 shows where the pocket is <em>right now</em>.</li>
+  <li>A real room is 3D and has these patterns in all three directions. Our room is really a narrow tube closed at both ends.</li>
+</ul>
+
+</main>
+
+<script>
+(() => {
+  const css = getComputedStyle(document.documentElement);
+  const col = name => css.getPropertyValue(name).trim();
+  const C = {
+    ink: col('--ink'), ghost: col('--ghost'), blue: col('--blue'),
+    yellow: col('--yellow'), green: col('--green'),
+  };
+  const TRACK = [col('--red'), col('--purple'), col('--black')];
+  const FIT = ['half a wave', 'one whole wave', 'one and a half waves', 'two whole waves'];
+
+  const COLS = 60, ROWS = 7, PERIOD = 2.5;   // seconds per swing
+  const PAD_L = 86, PAD_R = 16, WALL = 8, YLIM = 1.35;
+  const homes = Array.from({ length: COLS }, (_, i) => (i + 0.5) / COLS);
+
+  let n = 1, phase = 0, playing = true, last = null;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) playing = false;
+
+  // Tracked pockets: near the left wall, most movement, (almost) no movement.
+  const tracked = () => {
+    const f = n === 1 ? [0.1, 0.5, 0.99] : [0.1 / n, 0.5 / n, 1 / n];
+    return f.map(v => homes[Math.min(COLS - 1, Math.floor(v * COLS))]);
+  };
+
+  // All graphs use displacement in units of the maximum displacement.
+  const k = () => n * Math.PI;
+  const w = () => 2 * Math.PI * phase;
+  const right = x => 0.5 * Math.sin(k() * x - w());
+  const left = x => 0.5 * Math.sin(k() * x + w());
+  const disp = x => right(x) + left(x);                    // = sin(kx) cos(wt)
+  const press = x => -Math.cos(k() * x) * Math.cos(w());   // -(slope of displacement)
+  const at = (f, p) => x => { const s = phase; phase = p; const v = f(x); phase = s; return v; };
+
+  function prep(canvas, padL = PAD_L, padR = PAD_R) {
+    const dpr = window.devicePixelRatio || 1;
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+    const X = x => padL + x * (cw - padL - padR - WALL);
+    return { ctx, cw, ch, X };
+  }
+
+  function walls(ctx, X, top, bottom) {
+    ctx.fillStyle = C.ink;
+    ctx.fillRect(X(0) - WALL, top, WALL, bottom - top);
+    ctx.fillRect(X(1), top, WALL, bottom - top);
+  }
+
+  function graph(canvas, { ticks, ghosts = [], curves, marks = [] }) {
+    const { ctx, ch, X } = prep(canvas);
+    const Y = v => ch / 2 - v * (ch / 2 - 4) / YLIM;
+    const steps = 300;
+
+    ctx.font = '13px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.ink;
+    for (const [v, label] of ticks) ctx.fillText(label, PAD_L - WALL - 8, Y(v));
+
+    ctx.strokeStyle = C.ghost; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(1), Y(0)); ctx.stroke();
+
+    const path = f => {
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const x = i / steps;
+        i ? ctx.lineTo(X(x), Y(f(x))) : ctx.moveTo(X(x), Y(f(x)));
+      }
+      ctx.stroke();
+    };
+    ctx.setLineDash([4, 4]);
+    for (const f of ghosts) path(f);
+    ctx.setLineDash([]);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const c of curves) { ctx.strokeStyle = c.color; ctx.lineWidth = c.width || 2.5; path(c.f); }
+
+    const tx = tracked();
+    for (const m of marks) {
+      tx.forEach((x, i) => {
+        ctx.fillStyle = TRACK[i];
+        ctx.beginPath(); ctx.arc(X(x), Y(m.f(x)), m.r || 5, 0, 2 * Math.PI); ctx.fill();
+      });
+    }
+    walls(ctx, X, 0, ch);
+  }
+
+  // The room. At rest, dots are spaced equally across and down: the number of
+  // rows is chosen so the room is about `target` px tall, and the canvas height
+  // is set to fit exactly.
+  function room(canvas, { target = 90, still = false, cols = COLS, padL = PAD_L, padR = PAD_R } = {}) {
+    const gap = (canvas.clientWidth - padL - padR - WALL) / cols;
+    const pts = cols === COLS ? homes : Array.from({ length: cols }, (_, i) => (i + 0.5) / cols);  // spacing at rest
+    const rows = Math.max(3, Math.round(target / gap));
+    const h = Math.round(rows * gap) + 2;
+    if (canvas.clientHeight !== h) canvas.style.height = h + 'px';
+
+    const { ctx, ch, X } = prep(canvas, padL, padR);
+    const top = 1, bottom = ch - 1;
+    ctx.strokeStyle = C.ghost; ctx.lineWidth = 1;
+    for (const y of [top, bottom]) { ctx.beginPath(); ctx.moveTo(X(0), y); ctx.lineTo(X(1), y); ctx.stroke(); }
+
+    const amp = still ? 0 : 0.6 / k();                       // max displacement, in room lengths
+    const r = Math.max(1.2, Math.min(3.4, gap * 0.3));
+    const tx = still ? [] : tracked();
+    for (let row = 0; row < rows; row++) {
+      const y = top + (row + 0.5) * gap;
+      for (const hx of pts) {
+        const t = tx.indexOf(hx);
+        ctx.fillStyle = t >= 0 ? TRACK[t] : C.green;
+        ctx.beginPath();
+        ctx.arc(X(hx + amp * disp(hx)), y, t >= 0 ? r * 1.35 : r, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    }
+    walls(ctx, X, 0, ch);
+  }
+
+  const lr = [[0.5, 'right →'], [0, '0'], [-0.5, '← left']];
+  function draw() {
+    graph(document.getElementById('g1'), {
+      ticks: lr,
+      curves: [{ f: right, color: C.blue }, { f: left, color: C.yellow }],
+      marks: [{ f: right, r: 4 }, { f: left, r: 4 }],
+    });
+    graph(document.getElementById('g2'), {
+      ticks: [[1, 'right →'], [0, '0'], [-1, '← left']],
+      ghosts: [at(disp, 0), at(disp, 0.5)],
+      curves: [{ f: disp, color: C.green }],
+      marks: [{ f: disp }],
+    });
+    room(document.getElementById('g3'));
+    room(document.getElementById('g0'), { target: 40, still: true, cols: 24, padL: WALL + 1, padR: 1 });
+    graph(document.getElementById('g4'), {
+      ticks: [[1, 'squeezed'], [0, 'normal'], [-1, 'spread out']],
+      ghosts: [at(press, 0), at(press, 0.5)],
+      curves: [{ f: press, color: C.green }],
+      marks: [{ f: press }],
+    });
+  }
+
+  function frame(now) {
+    if (last !== null && playing) phase = (phase + (now - last) / 1000 / PERIOD) % 1;
+    last = now;
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  const playBtn = document.getElementById('play');
+  const syncPlay = () => { playBtn.textContent = playing ? 'Pause' : 'Play'; };
+  playBtn.addEventListener('click', () => { playing = !playing; syncPlay(); });
+  syncPlay();
+
+  document.querySelectorAll('.controls [data-n]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      n = Number(btn.dataset.n);
+      document.querySelectorAll('.controls [data-n]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b === btn)));
+      document.querySelectorAll('[data-fit]').forEach(el => { el.textContent = FIT[n - 1]; });
+    });
+  });
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
