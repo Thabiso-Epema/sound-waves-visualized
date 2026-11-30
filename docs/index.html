@@ -35,15 +35,6 @@
     --third: #222222;   /* third tracked pocket: black in light mode, white in dark mode */
     color-scheme: light;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #161618; --ink: #e9e7e2; --muted: #a29f98; --line: #2f2e2b; --ghost: #4a4945;
-      --btn: #222225; --btn-border: #44423e; --recap: #1f1f23;
-      --blue: #5a9bf0; --yellow: #f2c230; --green: #3cc072; --red: #f05a66; --purple: #b682e0;
-      --third: #f4f4f4;
-      color-scheme: dark;
-    }
-  }
   :root[data-theme="dark"] {
     --bg: #161618; --ink: #e9e7e2; --muted: #a29f98; --line: #2f2e2b; --ghost: #4a4945;
     --btn: #222225; --btn-border: #44423e; --recap: #1f1f23;
@@ -418,10 +409,9 @@
     });
   });
 
-  // Dark mode: follows the system until the reader picks one.
+  // Light mode by default; dark mode only when the reader picks it.
   const themeBtn = document.getElementById('theme');
-  const media = window.matchMedia('(prefers-color-scheme: dark)');
-  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : media.matches;
+  const isDark = () => root.dataset.theme === 'dark';
   function syncTheme() {
     themeBtn.textContent = isDark() ? 'Light' : 'Dark';
     document.querySelectorAll('[data-third]').forEach(el => { el.textContent = isDark() ? 'white' : 'black'; });
@@ -433,7 +423,6 @@
     try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
     syncTheme();
   });
-  media.addEventListener('change', syncTheme);
   syncTheme();
 
   requestAnimationFrame(frame);
