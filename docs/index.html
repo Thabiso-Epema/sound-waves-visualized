@@ -31,13 +31,14 @@
     --green: #2a9d55;
     --red: #d1343f;
     --purple: #7b3fa0;
+    --recap: #f2efe7;
     --third: #222222;   /* third tracked pocket: black in light mode, white in dark mode */
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #161618; --ink: #e9e7e2; --muted: #a29f98; --line: #2f2e2b; --ghost: #4a4945;
-      --btn: #222225; --btn-border: #44423e;
+      --btn: #222225; --btn-border: #44423e; --recap: #1f1f23;
       --blue: #5a9bf0; --yellow: #f2c230; --green: #3cc072; --red: #f05a66; --purple: #b682e0;
       --third: #f4f4f4;
       color-scheme: dark;
@@ -45,7 +46,7 @@
   }
   :root[data-theme="dark"] {
     --bg: #161618; --ink: #e9e7e2; --muted: #a29f98; --line: #2f2e2b; --ghost: #4a4945;
-    --btn: #222225; --btn-border: #44423e;
+    --btn: #222225; --btn-border: #44423e; --recap: #1f1f23;
     --blue: #5a9bf0; --yellow: #f2c230; --green: #3cc072; --red: #f05a66; --purple: #b682e0;
     --third: #f4f4f4;
     color-scheme: dark;
@@ -78,7 +79,17 @@
   .controls button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
   .controls .spacer { flex: 1; }
 
-  figure { margin: 28px 0 12px; }
+  html { scroll-behavior: smooth; }
+  figure { margin: 28px 0 12px; scroll-margin-top: 72px; }
+  /* A graph shown again further down: smaller, framed, labelled, linking back. */
+  figure.recap {
+    width: 85%; margin: 20px auto 16px; padding: 10px 12px 12px;
+    background: var(--recap); border: 1px solid var(--line); border-radius: 10px;
+  }
+  figure.recap figcaption { font-weight: 500; font-size: 14px; }
+  figure.recap figcaption a { color: var(--muted); text-decoration: none; }
+  figure.recap figcaption a:hover { color: var(--ink); text-decoration: underline; }
+  figure.recap canvas { height: 130px; }
   figcaption {
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px;
     font-weight: 600; font-size: 15px; margin-bottom: 4px;
@@ -121,7 +132,7 @@
   <button type="button" id="theme" aria-label="Toggle dark mode">Dark</button>
 </div>
 
-<figure>
+<figure id="graph-1">
   <figcaption>
     <span>1. Two waves travelling in opposite directions</span>
     <span class="legend">
@@ -135,21 +146,21 @@
 <p>Exactly <strong data-fit>half a wave</strong> fits between the walls. At the walls the two waves always cancel, because the air touching a wall can't move.</p>
 <p>The coloured dots mark three pockets of air at their home positions. You'll see the pockets themselves in graph 3.</p>
 
-<figure>
+<figure id="graph-2">
   <figcaption><span>2. Their sum: displacement of each pocket of air</span></figcaption>
   <canvas data-graph="2" aria-label="Displacement of the air pockets"></canvas>
 </figure>
 <p>Adding the two waves from graph 1 gives a wave that doesn't seem to travel. It only grows and shrinks in place. The two coloured dots in graph 1 add up to the dot of the same colour here.</p>
 <p>This curve is the real displacement of the air pockets: up is moved right, down is moved left. The <strong>arrows</strong> show how fast each coloured pocket is moving, and which way (up = moving right).</p>
 
-<figure>
+<figure id="graph-3">
   <figcaption><span>3. The room: each pocket of air only moves left and right</span></figcaption>
   <canvas class="room" data-graph="3" aria-label="The room with pockets of air, and arrows showing their speed"></canvas>
 </figure>
 <p>Here each dot is a pocket of air. This is what the air actually does: each pocket swings left and right around its home. The <span class="dot" style="background:var(--purple)"></span> purple pocket moves the most, and the <span class="dot third" style="background:var(--third)"></span> <span data-third>black</span> one barely moves.</p>
 <p>The arrows under the room show the <strong>speed</strong> of the pockets: the longer the arrow, the faster. Pockets are fastest as they pass their home, and stop at each turning point.</p>
 
-<figure>
+<figure id="graph-4">
   <figcaption><span>4. Pressure (density) at each spot in the room</span></figcaption>
   <canvas data-graph="4" aria-label="Pressure at each spot in the room"></canvas>
 </figure>
@@ -157,19 +168,19 @@
 <p>The odd thing is that pressure changes most where the air <em>doesn't</em> move (<span data-third>black</span> dot, and the walls), and not at all where it moves most (purple dot). Pressure doesn't depend on how far a pocket moves. It depends on whether its <strong>neighbours</strong> move towards it or away from it. At the <span data-third>black</span> dot, the neighbours on both sides come towards it or move away from it together. At the purple dot, both neighbours move the same way it does, so nothing gets squeezed.</p>
 
 <h2>What you would hear</h2>
-<figure>
-  <figcaption><span>4. Pressure (density) at each spot in the room</span></figcaption>
+<figure class="recap">
+  <figcaption><a href="#graph-4">↑ Graph 4 again: pressure</a></figcaption>
   <canvas data-graph="4" aria-label="Pressure at each spot in the room"></canvas>
 </figure>
 <p>Ears and microphones respond to pressure, not to movement. So in this room you would hear the sound clearly at the <span data-third>black</span> dot and near the walls, and almost nothing at the purple dot, even though that is where the air moves the most.</p>
 
 <h2>Energy swinging back and forth</h2>
-<figure>
-  <figcaption><span>2. Displacement of each pocket of air</span></figcaption>
+<figure class="recap">
+  <figcaption><a href="#graph-2">↑ Graph 2 again: displacement</a></figcaption>
   <canvas data-graph="2" aria-label="Displacement of the air pockets"></canvas>
 </figure>
-<figure>
-  <figcaption><span>3. The room</span></figcaption>
+<figure class="recap">
+  <figcaption><a href="#graph-3">↑ Graph 3 again: the room</a></figcaption>
   <canvas class="room" data-graph="3" aria-label="The room with pockets of air, and arrows showing their speed"></canvas>
 </figure>
 <p>Watch for the moment when graph 2 is flat. Every pocket is at home and the pressure is normal everywhere, yet the pockets are moving at <strong>top speed</strong>: the arrows are at their longest. A quarter swing later, they have all stopped and the air is as squeezed and stretched as it gets.</p>
