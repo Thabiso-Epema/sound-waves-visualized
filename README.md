@@ -1,6 +1,6 @@
 # Seeing Sound: better pictures of sound waves
 
-**[▶ Open the interactive page](https://carefulcamel61097.github.io/sound-waves-visualized/)**: standing sound waves, harmonics and pressure, animated.
+**[▶ Open the interactive page](https://thabiso-epema.github.io/sound-waves-visualized/)**: standing sound waves, harmonics and pressure, animated.
 
 ![First harmonic: pockets of air in a room with two walls](docs/gifs/harmonic_1.gif)
 
